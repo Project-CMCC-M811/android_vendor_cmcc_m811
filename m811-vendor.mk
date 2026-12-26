@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
+# M811 changes (notice prepared 2026-12-26 by OpenAI Codex):
+# OpenAI Codex - 2026-12-26
+# Adapted from device.mk by OpenAI Codex and DeepSeek Flash.
 # OpenAI Codex and DeepSeek Flash
 # Private, verified LT7423 libraries and A305B firmware. Never commit the binaries.
 PRODUCT_COPY_FILES += \

@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
+# M811 changes (notice prepared 2026-12-26 by OpenAI Codex):
+# OpenAI Codex - 2026-12-26
 """Extract local inputs from verified M811_01.50.00RPS images. OpenAI Codex."""
 import hashlib
 import os

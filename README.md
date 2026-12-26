@@ -11,6 +11,8 @@
 python3 -B scripts/prepare.py "$BOOT_IMG" "$SYSTEM_IMG" "$OUTPUT_DIR"
 ```
 
-输出目录须位于所有仓库外。构建配置从平台同级的 `m811-build-inputs` 读取 QCDT、10 个图形库和 2 个固件，见[校验清单](scripts/inputs.sha256)。另生成的 `kernel/m811-thermistor.inc` 含 84 对本地提取的温度数据。所有输出仅供本机使用，不得提交或上传。
+输出目录须位于所有仓库外。构建配置从平台同级的 `m811-build-inputs` 读取 QCDT、10 个图形库和 2 个固件，见[校验清单](scripts/inputs.sha256)。另生成的 `kernel/m811-thermistor.inc` 含 84 对本地提取的温度数据。所有输出仅供本机使用，不得提交或上传。原厂组件的再分发权限尚未核清。
 
 OpenAI Codex 负责提取工具，OpenAI Codex 与 DeepSeek Flash 参与图形配置。[Apache-2.0](LICENSE) 适用于原创脚本和配置，原厂输入与内核材料另受各自条款约束。
+
+配套公开后的入口 · [14.1 状态](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/README.md) · [构建说明](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/BUILD.md)
