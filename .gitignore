@@ -1,0 +1,6 @@
+*.img
+*.raw
+*.fw
+*.so
+*.patch
+__pycache__/
