@@ -3,4 +3,5 @@
 *.fw
 *.so
 *.patch
+*.inc
 __pycache__/

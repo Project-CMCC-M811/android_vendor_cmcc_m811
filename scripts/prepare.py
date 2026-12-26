@@ -62,18 +62,15 @@ def expand(stream, out):
 
 
 def main():
-    check(len(sys.argv) == 5, "Usage: prepare.py BOOT_IMG SYSTEM_IMG PATCH_TEMPLATE OUTPUT_DIR")
+    check(len(sys.argv) == 4, "Usage: prepare.py BOOT_IMG SYSTEM_IMG OUTPUT_DIR")
     os.umask(0o077)
-    boot, system, template = (Path(arg).resolve() for arg in sys.argv[1:4])
-    output = Path(sys.argv[4])
+    boot, system = (Path(arg).resolve() for arg in sys.argv[1:3])
+    output = Path(sys.argv[3])
     dest = output.resolve()
     check(not output.is_symlink() and not dest.exists() and dest.parent.is_dir()
           and ROOT not in dest.parents
           and not any((parent / ".git").exists() for parent in dest.parents),
           "Choose an unused output directory outside any Git checkout")
-    template_bytes = template.read_bytes()
-    check(sha(template_bytes) == "15a5d73309897cd2bb5684cc3d8303355064790e15abd92e1e0d9c21ccd918fb",
-          "Wrong kernel template")
     manifest = (ROOT / "scripts/inputs.sha256").read_bytes()
     check(sha(manifest) == "cdda1a04e88ad7959d210da460aa944986bd8bf1092c71cbed9cc01cef455ff0", "Wrong input list")
     b = boot.read_bytes()
@@ -83,11 +80,9 @@ def main():
     table = kernel[8627688:8627688 + 84 * 8]
     check(sha(table) == "04c8b654934b2d3f5315fedae6bf2fdfe4b087682eb31564986640fef802413b",
           "Battery data mismatch")
-    rows = "".join("+\t{%d,\t%d},\n" % pair for pair in struct.iter_unpack("<ii", table))
-    patch = template_bytes.decode("utf-8").replace(
-        "@LOCAL_THERMISTOR_ROWS@\n", rows).encode()
-    check(sha(patch) == "72df69fe5f3cc7f6bf620d9e3b0b7c6f05417cf229d2cb4f1fa50395ab3cf47c",
-          "Unexpected kernel patch")
+    rows = "".join("\t{%d,\t%d},\n" % pair for pair in struct.iter_unpack("<ii", table)).encode("ascii")
+    check(sha(rows) == "cee694f41c9e3a7786570d3c88c44765ef1adea228b7cc54955e7b233b6c4e1d",
+          "Unexpected temperature include")
     k, _, r = struct.unpack_from("<3I", b, 8)
     pos = 2048 * (1 + (k + 2047) // 2048 + (r + 2047) // 2048)
     with TemporaryDirectory(dir=dest.parent) as tmp:
@@ -102,7 +97,8 @@ def main():
             check(expand(src, out) == SYSTEM_SIZE, "System size")
         stage = Path(tmp) / "inputs"
         stage.mkdir()
-        (stage / "m811.patch").write_bytes(patch)
+        (stage / "kernel").mkdir()
+        (stage / "kernel/m811-thermistor.inc").write_bytes(rows)
         for line in manifest.decode("ascii").splitlines():
             expected, name = line.split()
             check(not Path(name).is_absolute() and ".." not in Path(name).parts, "Bad path")
@@ -118,7 +114,7 @@ def main():
             target.write_bytes(data)
         check(not dest.exists() and not dest.is_symlink(), "Output appeared during extraction")
         stage.rename(dest)
-    print("Verified private inputs and kernel patch. Keep them local.")
+    print("Verified private inputs and kernel include. Keep them local.")
 
 
 if __name__ == "__main__":
