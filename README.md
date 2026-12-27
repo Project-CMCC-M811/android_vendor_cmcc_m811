@@ -1,18 +1,28 @@
 <!-- source-language: zh-CN -->
-[English](README.en.md) · [Project-CMCC-M811](https://github.com/Project-CMCC-M811)
+[English](README.en.md) · [Project-CMCC-M811](https://github.com/Project-CMCC-M811) · [14.1 状态](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/README.md) · [构建说明](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/BUILD.md)
 
-# M811 本地输入
+# CMCC M811 · 原厂组件提取工具
 
-**LineageOS 14.1 · LT7423 v1 · 异常温升未查明，请勿刷写。** 仅在 Linux 主机离线提取。请自行准备有权使用的 M811_01.50.00RPS 原始 Boot 和稀疏 System。
+**LineageOS 14.1 实验源码。LT7423 V1 样机异常温升未查明，请勿刷写。**
 
-在平台的 `vendor/cmcc/m811` 目录中运行。使用 Python 3 和 e2fsprogs 的 debugfs。以下变量依次指向两份镜像和全新输出目录的绝对路径。
+本仓提供[离线提取脚本](scripts/prepare.py)、[校验清单](scripts/inputs.sha256)和[构建配置](m811-vendor.mk)。原厂文件需自行准备。请只使用您有权使用的 `M811_01.50.00RPS` 材料。
+
+## 提取前
+
+在 Linux 上安装 Python 3 和 e2fsprogs（含 `debugfs`）。进入平台树的 `vendor/cmcc/m811`，将下列变量设为绝对路径。
+
+| 变量 | 期望内容 |
+|---|---|
+| `BOOT_IMG` | 原厂 Boot 镜像 |
+| `SYSTEM_IMG` | 原厂稀疏 System 镜像 |
+| `OUTPUT_DIR` | 平台目录同级的 `m811-build-inputs`。父目录须存在，输出目录尚未创建且位于所有 Git 仓库外。 |
 
 ```bash
 python3 -B scripts/prepare.py "$BOOT_IMG" "$SYSTEM_IMG" "$OUTPUT_DIR"
 ```
 
-输出目录须位于所有仓库外。构建配置从平台同级的 `m811-build-inputs` 读取 QCDT、10 个图形库和 2 个固件，见[校验清单](scripts/inputs.sha256)。另生成的 `kernel/m811-thermistor.inc` 含 84 对本地提取的温度数据。所有输出仅供本机使用，不得提交或上传。原厂组件的再分发权限尚未核清。
+## 本地输出
 
-OpenAI Codex 负责提取工具，OpenAI Codex 与 DeepSeek Flash 参与图形配置。[Apache-2.0](LICENSE) 适用于原创脚本和配置，原厂输入与内核材料另受各自条款约束。
+QCDT、10 个图形库、2 个固件和含 84 对数据的温度表 `kernel/m811-thermistor.inc`。再分发权限尚未核清，所有输出仅供本机使用，勿提交或上传。
 
-配套公开后的入口 · [14.1 状态](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/README.md) · [构建说明](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/BUILD.md)
+OpenAI Codex 编写提取工具，与 DeepSeek Flash 共同参与图形配置。[Apache-2.0](LICENSE) 适用于原创脚本和配置。原厂输入及内核材料另受各自条款约束。

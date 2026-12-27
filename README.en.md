@@ -1,18 +1,28 @@
 <!-- source-language: zh-CN -->
-[简体中文](README.md) · [Project-CMCC-M811](https://github.com/Project-CMCC-M811)
+[简体中文](README.md) · [Project-CMCC-M811](https://github.com/Project-CMCC-M811) · [14.1 status](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/README.en.md) · [Build notes](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/BUILD.en.md)
 
-# M811 local inputs
+# CMCC M811 · Stock file extractor
 
-**LineageOS 14.1 · LT7423 v1 · Excessive heat remains unexplained. Do not flash.** Run extraction offline on Linux. Supply authorized copies of the original Boot and sparse System images from M811_01.50.00RPS.
+**Experimental LineageOS 14.1 sources. Severe heat on an LT7423 V1 unit remains unexplained. Do not flash.**
 
-Run from `vendor/cmcc/m811` in the platform checkout with Python 3 and debugfs from e2fsprogs. Set the variables to absolute paths for both images and a new output directory, respectively.
+This repository provides the [offline extractor](scripts/prepare.py), [checksums](scripts/inputs.sha256) and [build configuration](m811-vendor.mk). Supply your own authorized `M811_01.50.00RPS` stock files.
+
+## Before extraction
+
+Use Linux with Python 3 and e2fsprogs (including `debugfs`). In the platform’s `vendor/cmcc/m811` directory, set the following variables to absolute paths.
+
+| Variable | Expected value |
+|---|---|
+| `BOOT_IMG` | Original Boot image |
+| `SYSTEM_IMG` | Original sparse System image |
+| `OUTPUT_DIR` | `m811-build-inputs` beside the platform checkout. Its parent must exist. The output directory must be new and outside all Git repositories. |
 
 ```bash
 python3 -B scripts/prepare.py "$BOOT_IMG" "$SYSTEM_IMG" "$OUTPUT_DIR"
 ```
 
-Keep the output outside all repositories. The build reads QCDT, 10 graphics libraries and 2 firmware files from `m811-build-inputs` beside the platform checkout. See the [checksums](scripts/inputs.sha256). The additional `kernel/m811-thermistor.inc` contains 84 locally extracted temperature data pairs. Keep all outputs local. Never commit or upload them. Redistribution rights remain unverified.
+## Local outputs
 
-OpenAI Codex developed the extractor. OpenAI Codex and DeepSeek Flash contributed to graphics integration. [Apache-2.0](LICENSE) covers original scripts and configuration. Stock inputs and kernel material have separate terms.
+QCDT, 10 graphics libraries, 2 firmware files and a thermistor table with 84 data pairs in `kernel/m811-thermistor.inc`. Redistribution rights remain unverified. Keep all outputs local. Never commit or upload them.
 
-Planned links for the coordinated release · [14.1 status](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/README.en.md) · [Build notes](https://github.com/Project-CMCC-M811/LineageOS/blob/main/versions/14.1/BUILD.en.md)
+OpenAI Codex developed the extractor and worked on graphics integration with DeepSeek Flash. [Apache-2.0](LICENSE) covers original scripts and configuration. Stock inputs and kernel material have separate terms.
